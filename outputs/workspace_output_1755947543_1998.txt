@@ -1,0 +1,50 @@
+phase.
+
+■​Phase Start Date: Mandatory date field.
+■​Phase Submission Date: Mandatory date field.
+○​The user can add multiple, distinct phases as required.
+Module 3: Audit Execution & Monitoring
+This phase covers the active audit process, from tracking progress on the listing page to completing
+assessments.
+
+3.1 Step 3: Audit Listing Page
+This page provides a comprehensive overview of all audits.
+
+●​Views:
+○​My Audit: A filtered view showing all audits where the logged-in user is an Auditor,
+Auditee Lead, or Reviewer.
+
+○​All Audit: An unfiltered view of all audits (permission-dependent).
+●​Filtering: Users can filter the list by Status, Audit Type, Auditor, Auditee, or a date range.
+●​Listing Table: The table displays key audit information for quick scanning.
+○​Action: View / Edit buttons.
+○​Audit Details: Audit Number, Audit Name.
+
+○​Status Indicators: Status and CAPA Status fields use color-coding and icons for instant
+recognition (e.g.,
+
+🟢 Completed, 🟡 In Progress, 🔴 Overdue).
+
+○​Personnel: Auditee, Auditor(s), Reviewer(s).
+○​Key Dates: A consolidated column showing multiple dates in a clear, multi-line format:
+■​Req: YYYY-MM-DD
+■​Resp: YYYY-MM-DD
+■​Sub: YYYY-MM-DD
+○​Audit Score: The final calculated score.
+3.2 Step 4: Completing Assessments
+
+●​Access: From the Audit View page, assigned users will see tabs for the phases they are part of
+(Onsite Assessment, Offsite Assessment, Self Assessment).
+
+●​Process:
+○​Users fill out the questionnaire assigned to the audit.
+○​Each question allows for evidence to be attached via a document drop zone.
+○​Once complete, the user submits the assessment.
+3.3 Step 5: Edit Functionality & Audit Trail
+
+●​Pre-Execution Edits: Before the first assessment is submitted, users with permission can edit
+certain fields (e.g., add/remove auditors, adjust dates).
+
+●​Locked Fields: Once an assessment begins, core details like the Questionnaire, Audit Type, and
+Auditee are frozen to maintain integrity.
+
