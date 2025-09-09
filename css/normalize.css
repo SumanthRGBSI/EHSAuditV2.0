@@ -1,0 +1,10 @@
+/* Minimal normalize/reset */
+html { line-height: 1.15; -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+main { display: block; }
+h1 { font-size: 2em; margin: 0.67em 0; }
+a { background-color: transparent; text-decoration: none; color: inherit; }
+img { border-style: none; max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; margin: 0; }
+*, *::before, *::after { box-sizing: border-box; }
+:root { --primary:#2b6cb0; --success:#2f855a; --warning:#dd6b20; --danger:#c53030; --muted:#6b7280; --bg:#f5f7fb; --card:#ffffff; --border:#e5e7eb; }
