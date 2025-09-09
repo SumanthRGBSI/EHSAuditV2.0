@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EHS Audit Management System | Checklists</title>
+  <title>EHS Audit Management System | Questionnaires</title>
   
   <!-- Favicon -->
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
@@ -93,7 +93,7 @@
       <li class="sidebar-nav-item">
         <a href="checklist.html" class="sidebar-nav-link active">
           <i class="fas fa-tasks"></i>
-          <span>Checklists</span>
+          <span>Questionnaires</span>
         </a>
       </li>
       <li class="sidebar-nav-item">
@@ -135,12 +135,12 @@
       <!-- Page Header -->
       <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h2 class="mb-1">Checklists</h2>
-          <p class="text-muted">Create and manage audit checklists</p>
+          <h2 class="mb-1">Questionnaires</h2>
+          <p class="text-muted">Create and manage audit questionnaires</p>
         </div>
         <div>
           <button class="btn btn-primary" data-toggle="modal" data-target="#createChecklistModal">
-            <i class="fas fa-plus mr-1"></i> Create Checklist
+            <i class="fas fa-plus mr-1"></i> Create Questionnaire
           </button>
         </div>
       </div>
@@ -154,7 +154,7 @@
         
         <div class="form-group mb-0">
           <div class="input-group">
-            <input type="text" class="form-control" placeholder="Search checklists..." id="searchChecklists">
+            <input type="text" class="form-control" placeholder="Search questionnaires..." id="searchChecklists">
             <div class="input-group-append">
               <button class="btn btn-outline-secondary" type="button">
                 <i class="fas fa-search"></i>
@@ -377,7 +377,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Create Checklist</h5>
+          <h5 class="modal-title">Create Questionnaire</h5>
           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
           </button>
@@ -388,7 +388,7 @@
               <label for="checklistName">Name <span class="text-danger">*</span></label>
               <input type="text" class="form-control" id="checklistName" required>
               <div class="invalid-feedback">
-                Please provide a checklist name.
+                Please provide a questionnaire name.
               </div>
             </div>
             
@@ -440,10 +440,10 @@
   </div>
   
   <!-- JavaScript Libraries -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.min.js"></script>
   
   <!-- Custom JavaScript -->
-  <script src="js/main.js"></script>
+  <script defer src="js/main.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       // Toggle active/inactive checklists
