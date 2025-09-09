@@ -165,3 +165,39 @@ label { display: block; margin-bottom: 6px; font-weight: 500; }
 @media (max-width: 768px) {
   .filter-panel-body { grid-template-columns: 1fr; }
 }
+
+/* Wizard */
+.wizard-steps { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.wizard-step-item { display: flex; align-items: center; gap: 8px; color: #6b7280; }
+.wizard-step-dot { width: 28px; height: 28px; border-radius: 999px; border: 2px solid var(--border); display: grid; place-items: center; background: #fff; }
+.wizard-step-item.is-active .wizard-step-dot { border-color: var(--primary); color: var(--primary); }
+.wizard-step-item.is-done .wizard-step-dot { background: var(--primary); border-color: var(--primary); color: #fff; }
+.wizard-step-label { font-weight: 500; }
+.wizard-progress { height: 8px; background: #f3f4f6; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+.wizard-progress-inner { height: 100%; width: 0%; background: var(--primary); transition: width .2s ease; }
+
+.wizard-step { display: none; }
+.wizard-step.active { display: block; }
+.wizard-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+.card-collapsible .card-header { cursor: pointer; }
+.card-collapsible.collapsed .card-body { display: none; }
+
+/* Dropzone */
+.upload-dropzone { display: grid; place-items: center; border: 2px dashed var(--border); border-radius: 12px; padding: 20px; background: #f9fafb; color: #6b7280; text-align: center; }
+.upload-dropzone.dragover { border-color: var(--primary); background: #eef2ff; }
+.upload-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.upload-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 50; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: 12px; max-width: 720px; width: 90%; max-height: 80vh; overflow: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.modal-title { margin: 0; font-size: 16px; }
+.modal-body { padding: 16px; }
+.modal-footer { padding: 12px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+.form-hint { color: var(--muted); font-size: 12px; }
+
+@media (max-width: 768px) { .wizard-steps { flex-direction: column; align-items: flex-start; } }
