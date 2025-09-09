@@ -83,7 +83,7 @@
       const q = query.toLowerCase();
       const items = searchIndex.filter(s => s.includes(q)).slice(0, 8);
       if (!items.length) { suggestions.style.display = 'none'; suggestions.innerHTML = ''; return; }
-      suggestions.innerHTML = items.map((t,i)=>`<div class="autocomplete-item" role="option" aria-selected="${i===0?'true':'false'}" data-value="${t}">${t}</div>`).join('');
+      suggestions.innerHTML = items.map((t,i)=>`<div class=\"autocomplete-item\" role=\"option\" aria-selected=\"${i===0?'true':'false'}\" data-value=\"${t}\">${t}</div>`).join('');
       suggestions.style.display = 'block';
     }
 
@@ -137,7 +137,7 @@
       if (filters.priority) entries.push({k:'priority', label:`Priority: ${filters.priority}`});
       if (filters.from || filters.to) entries.push({k:'date', label:`Date: ${filters.from || '...'} to ${filters.to || '...'}`});
       activeFiltersWrap.innerHTML = entries.map(e => (
-        `<span class="filter-chip" data-key="${e.k}">${e.label} <button type="button" aria-label="Remove ${e.k} filter"><i class="fas fa-times"></i></button></span>`
+        `<span class=\"filter-chip\" data-key=\"${e.k}\">${e.label} <button type=\"button\" aria-label=\"Remove ${e.k} filter\"><i class=\"fas fa-times\"></i></button></span>`
       )).join('');
       // Bind remove
       qsa('.filter-chip button', activeFiltersWrap).forEach(btn => {
@@ -240,5 +240,320 @@
 
     // Initial apply
     applyFilters();
+  }
+
+  // Audit create wizard
+  if (document.body.querySelector('.audit-create')) {
+    const form = qs('#createAuditForm');
+    const steps = qsa('.wizard-step');
+    const stepHeaderItems = qsa('.wizard-step-item');
+    const progressInner = qs('.wizard-progress-inner');
+    const prevBtn = qs('#prevStepBtn');
+    const nextBtn = qs('#nextStepBtn');
+    const previewBtn = qs('#previewBtn');
+    const createBtn = qs('#createBtn');
+    const saveDraftBtn = qs('#saveDraftBtn');
+
+    const LS_KEY = 'auditCreateDraft';
+    let current = 0;
+    let attachments = [];
+
+    function setStep(idx){
+      current = Math.max(0, Math.min(idx, steps.length-1));
+      steps.forEach((s,i)=> s.classList.toggle('active', i===current));
+      stepHeaderItems.forEach((h,i)=>{
+        h.classList.toggle('is-active', i===current);
+        h.classList.toggle('is-done', i<current);
+        h.setAttribute('aria-current', i===current ? 'step' : 'false');
+      });
+      const pct = (current/(steps.length-1))*100;
+      if (progressInner) progressInner.style.width = pct+'%';
+      prevBtn.disabled = current===0;
+      nextBtn.style.display = current===steps.length-1 ? 'none' : 'inline-flex';
+      createBtn.style.display = current===steps.length-1 ? 'inline-flex' : 'none';
+    }
+
+    function validateCurrent(){
+      const currStep = steps[current];
+      if (!currStep) return true;
+      const requireds = qsa('input[required], select[required], textarea[required]', currStep);
+      let ok = true;
+      requireds.forEach(el => { if (!el.checkValidity()) ok = false; });
+      form.classList.add('was-validated');
+      return ok;
+    }
+
+    function toArrayOptions(select){
+      return Array.from(select.options).filter(o=>o.selected).map(o=>o.value);
+    }
+
+    function serialize(){
+      const data = {
+        auditType: qs('#auditType')?.value || '',
+        auditReason: toArrayOptions(qs('#auditReason')||{options:[]}),
+        auditName: qs('#auditName')?.value || '',
+        referenceNumber: qs('#referenceNumber')?.value || '',
+        requestDate: qs('#requestDate')?.value || '',
+        description: qs('#description')?.value || '',
+        scope: qs('input[name="auditScope"]:checked')?.value || 'internal',
+        externalOrganization: qs('#externalOrganization')?.value || '',
+        auditeeLead: toArrayOptions(qs('#auditeeLead')||{options:[]}),
+        location: qs('#location')?.value || '',
+        questionnaire: qs('#questionnaire')?.value || '',
+        reviewers: toArrayOptions(qs('#reviewers')||{options:[]}),
+        phases: qsa('.phase-card').map((card,i)=>({
+          type: qs(`#phase${i+1}Type`, card)?.value || '',
+          auditors: toArrayOptions(qs(`#phase${i+1}Auditors`, card)||{options:[]}),
+          startDate: qs(`#phase${i+1}StartDate`, card)?.value || '',
+          submissionDate: qs(`#phase${i+1}SubmissionDate`, card)?.value || ''
+        })),
+        attachments
+      };
+      return data;
+    }
+
+    function hydrate(data){
+      if (!data) return;
+      const setVal = (sel, v) => { const el = qs(sel); if (el) el.value = v || ''; };
+      setVal('#auditType', data.auditType);
+      const rSel = qs('#auditReason'); if (rSel && data.auditReason) Array.from(rSel.options).forEach(o=>o.selected = data.auditReason.includes(o.value));
+      setVal('#auditName', data.auditName);
+      setVal('#referenceNumber', data.referenceNumber);
+      setVal('#requestDate', data.requestDate);
+      setVal('#description', data.description);
+      const sc = data.scope === 'external' ? qs('#scopeExternal') : qs('#scopeInternal'); sc && (sc.checked = true);
+      setVal('#externalOrganization', data.externalOrganization);
+      const leadSel = qs('#auditeeLead'); if (leadSel && data.auditeeLead) Array.from(leadSel.options).forEach(o=>o.selected = data.auditeeLead.includes(o.value));
+      setVal('#location', data.location);
+      setVal('#questionnaire', data.questionnaire);
+      const revSel = qs('#reviewers'); if (revSel && data.reviewers) Array.from(revSel.options).forEach(o=>o.selected = data.reviewers.includes(o.value));
+      // Phases
+      const container = qs('.phase-container');
+      if (container && data.phases && data.phases.length>1) {
+        for (let i=1;i<data.phases.length;i++) addPhase();
+      }
+      data.phases && data.phases.forEach((p, i)=>{
+        setVal(`#phase${i+1}Type`, p.type);
+        const audSel = qs(`#phase${i+1}Auditors`);
+        if (audSel) Array.from(audSel.options).forEach(o=>o.selected = (p.auditors||[]).includes(o.value));
+        setVal(`#phase${i+1}StartDate`, p.startDate);
+        setVal(`#phase${i+1}SubmissionDate`, p.submissionDate);
+      });
+      // Attachments
+      attachments = Array.isArray(data.attachments) ? data.attachments : [];
+      renderUploads();
+      toggleExternalOrg();
+    }
+
+    function saveDraft(){
+      try { localStorage.setItem(LS_KEY, JSON.stringify(serialize())); } catch(e) {}
+    }
+    function loadDraft(){
+      try { const raw = localStorage.getItem(LS_KEY); return raw ? JSON.parse(raw) : null; } catch(e) { return null; }
+    }
+
+    // Collapsible cards
+    qsa('.card-collapsible [data-collapse]')?.forEach(h => {
+      h.addEventListener('click', () => { const card = h.closest('.card-collapsible'); card && card.classList.toggle('collapsed'); });
+    });
+
+    // Scope toggle
+    const scopeInternal = qs('#scopeInternal');
+    const scopeExternal = qs('#scopeExternal');
+    const externalOrgGroup = qs('#externalOrgGroup');
+    const externalOrganization = qs('#externalOrganization');
+    function toggleExternalOrg(){
+      if (!externalOrgGroup) return;
+      if (scopeExternal && scopeExternal.checked) {
+        externalOrgGroup.style.display = 'block';
+        externalOrganization && externalOrganization.setAttribute('required', '');
+      } else {
+        externalOrgGroup.style.display = 'none';
+        externalOrganization && externalOrganization.removeAttribute('required');
+      }
+    }
+    scopeInternal && scopeInternal.addEventListener('change', toggleExternalOrg);
+    scopeExternal && scopeExternal.addEventListener('change', toggleExternalOrg);
+
+    // Phase add/remove
+    const addPhaseBtn = qs('.add-phase');
+    const phaseContainer = qs('.phase-container');
+    function getPhaseCount(){ return qsa('.phase-card', phaseContainer).length; }
+    function addPhase(){
+      const n = getPhaseCount()+1;
+      const wrap = document.createElement('div');
+      wrap.className = 'card mb-3 phase-card';
+      wrap.innerHTML = `
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">Phase ${n}</h6>
+          <button type="button" class="btn btn-sm btn-outline-danger remove-phase" aria-label="Remove phase ${n}"><i class="fas fa-trash"></i></button>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label for="phase${n}Type">Phase Type <span class="text-danger">*</span></label>
+                <select class="form-control phase-type" id="phase${n}Type" required>
+                  <option value="">Select Phase Type</option>
+                  <option value="self">Self Assessment</option>
+                  <option value="onsite">Onsite Assessment</option>
+                  <option value="offsite">Offsite Assessment</option>
+                </select>
+                <div class="invalid-feedback">Please select a phase type.</div>
+              </div>
+            </div>
+            <div class="col-md-8">
+              <div class="form-group">
+                <label for="phase${n}Auditors">Auditors <span class="text-danger">*</span></label>
+                <select class="form-control" id="phase${n}Auditors" multiple required>
+                  <option value="1">John Doe - EHS Manager</option>
+                  <option value="2">Sarah Johnson - Quality Director</option>
+                  <option value="3">Michael Chen - Operations Manager</option>
+                  <option value="4">Jennifer Lee - Compliance Officer</option>
+                  <option value="5">Robert Smith - Safety Specialist</option>
+                </select>
+                <div class="invalid-feedback">Please select at least one auditor.</div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="phase${n}StartDate">Phase Start Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="phase${n}StartDate" required>
+                <div class="invalid-feedback">Please provide a start date.</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="phase${n}SubmissionDate">Phase Submission Date <span class="text-danger">*</span></label>
+                <input type="date" class="form-control" id="phase${n}SubmissionDate" required>
+                <div class="invalid-feedback">Please provide a submission date.</div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      phaseContainer && phaseContainer.appendChild(wrap);
+    }
+    addPhaseBtn && addPhaseBtn.addEventListener('click', addPhase);
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.remove-phase');
+      if (btn) { const card = btn.closest('.phase-card'); card && card.remove(); }
+    });
+
+    // Auto-generate audit name
+    const auditType = qs('#auditType');
+    const auditReason = qs('#auditReason');
+    const auditName = qs('#auditName');
+    function updateAuditName(){
+      const t = auditType && auditType.value ? auditType.options[auditType.selectedIndex].text : '';
+      const reasons = auditReason ? Array.from(auditReason.options).filter(o=>o.selected).map(o=>o.text) : [];
+      if (t && reasons.length) auditName.value = `${t} - ${reasons.join(', ')}`;
+    }
+    auditType && auditType.addEventListener('change', updateAuditName);
+    auditReason && auditReason.addEventListener('change', updateAuditName);
+
+    // Dropzone
+    const dropzone = qs('#uploadDropzone');
+    const fileInput = qs('#fileInput');
+    const triggerFileSelect = qs('#triggerFileSelect');
+    const uploadList = qs('#uploadList');
+    function renderUploads(){
+      if (!uploadList) return;
+      uploadList.innerHTML = attachments.map((f,i)=>`<li class="upload-item"><span>${f.name}</span><button type="button" class="btn btn-sm btn-outline-secondary" data-remove="${i}"><i class="fas fa-times"></i></button></li>`).join('');
+      qsa('[data-remove]', uploadList).forEach(btn=>{
+        btn.addEventListener('click', ()=>{ const idx = +btn.getAttribute('data-remove'); attachments.splice(idx,1); renderUploads(); saveDraft(); });
+      });
+    }
+    function addFiles(files){
+      const list = Array.from(files).map(f=>({ name: f.name, size: f.size }));
+      attachments.push(...list);
+      renderUploads();
+      saveDraft();
+    }
+    dropzone && dropzone.addEventListener('dragover', (e)=>{ e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone && dropzone.addEventListener('dragleave', ()=> dropzone.classList.remove('dragover'));
+    dropzone && dropzone.addEventListener('drop', (e)=>{ e.preventDefault(); dropzone.classList.remove('dragover'); addFiles(e.dataTransfer.files); });
+    triggerFileSelect && triggerFileSelect.addEventListener('click', ()=> fileInput && fileInput.click());
+    fileInput && fileInput.addEventListener('change', ()=> addFiles(fileInput.files));
+
+    // Wizard nav
+    prevBtn && prevBtn.addEventListener('click', ()=> setStep(current-1));
+    nextBtn && nextBtn.addEventListener('click', ()=> { if (validateCurrent()) setStep(current+1); });
+
+    // Autosave on input changes (debounced)
+    let saveTimer;
+    form && form.addEventListener('input', ()=>{ clearTimeout(saveTimer); saveTimer = setTimeout(saveDraft, 300); });
+    saveDraftBtn && saveDraftBtn.addEventListener('click', saveDraft);
+    window.addEventListener('beforeunload', saveDraft);
+
+    // Preview modal
+    const modal = qs('#previewModal');
+    const previewContent = qs('#previewContent');
+    const closePrev = qs('#closePreview');
+    const cancelPrev = qs('#cancelPreview');
+    const confirmCreate = qs('#confirmCreate');
+    function openPreview(){
+      const d = serialize();
+      const list = (arr) => (arr && arr.length) ? `<ul>${arr.map(x=>`<li>${x}</li>`).join('')}</ul>` : '<span class="text-muted">None</span>';
+      const phasesHtml = (d.phases||[]).map((p,i)=>`<li><strong>Phase ${i+1}:</strong> ${p.type||'-'} | Auditors: ${p.auditors?.join(', ')||'-'} | ${p.startDate||'-'} to ${p.submissionDate||'-'}</li>`).join('');
+      previewContent.innerHTML = `
+        <div class="row">
+          <div class="col-md-12"><h4>Summary</h4></div>
+          <div class="col-md-6">
+            <p><strong>Type:</strong> ${d.auditType||'-'}</p>
+            <p><strong>Reasons:</strong> ${d.auditReason?.join(', ')||'-'}</p>
+            <p><strong>Name:</strong> ${d.auditName||'-'}</p>
+            <p><strong>Request Date:</strong> ${d.requestDate||'-'}</p>
+            <p><strong>Reference #:</strong> ${d.referenceNumber||'-'}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Scope:</strong> ${d.scope}</p>
+            <p><strong>External Org:</strong> ${d.externalOrganization||'-'}</p>
+            <p><strong>Auditee Lead(s):</strong> ${d.auditeeLead?.join(', ')||'-'}</p>
+            <p><strong>Location:</strong> ${d.location||'-'}</p>
+          </div>
+          <div class="col-md-12"><hr></div>
+          <div class="col-md-6">
+            <p><strong>Questionnaire:</strong> ${d.questionnaire||'-'}</p>
+            <p><strong>Reviewers:</strong> ${d.reviewers?.join(', ')||'-'}</p>
+          </div>
+          <div class="col-md-6">
+            <p><strong>Attachments:</strong></p>
+            ${list((d.attachments||[]).map(a=>a.name))}
+          </div>
+          <div class="col-md-12">
+            <p><strong>Phases:</strong></p>
+            <ul>${phasesHtml}</ul>
+          </div>
+        </div>`;
+      modal && modal.classList.add('open');
+    }
+    function closePreview(){ modal && modal.classList.remove('open'); }
+    previewBtn && previewBtn.addEventListener('click', () => { if (validateCurrent()) openPreview(); });
+    closePrev && closePrev.addEventListener('click', closePreview);
+    cancelPrev && cancelPrev.addEventListener('click', closePreview);
+
+    // Create
+    function submitAll(){
+      // Validate all steps
+      let allValid = true;
+      const prevCurrent = current;
+      for (let i=0;i<steps.length;i++){ current=i; if (!validateCurrent()) { allValid=false; setStep(i); break; } }
+      current = prevCurrent;
+      if (!allValid) return;
+      saveDraft();
+      // Simulate creation
+      localStorage.removeItem(LS_KEY);
+      window.location.href = 'audit-listing.html';
+    }
+    confirmCreate && confirmCreate.addEventListener('click', submitAll);
+
+    form && form.addEventListener('submit', (e)=>{ e.preventDefault(); submitAll(); });
+
+    // Init
+    setStep(0);
+    hydrate(loadDraft());
+    toggleExternalOrg();
   }
 })();
