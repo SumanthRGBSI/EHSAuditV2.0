@@ -556,4 +556,57 @@
     hydrate(loadDraft());
     toggleExternalOrg();
   }
+
+  // CAPA view interactions
+  if (document.body.querySelector('.capa-view')) {
+    const printBtn = document.getElementById('printBtn');
+    const exportBtn = document.getElementById('exportActionsBtn');
+    const commentForm = document.getElementById('commentForm');
+    const commentInput = document.getElementById('commentInput');
+    const commentList = document.getElementById('commentList');
+
+    printBtn && printBtn.addEventListener('click', () => window.print());
+
+    function exportActionsCSV(){
+      const tables = Array.from(document.querySelectorAll('.capa-actions-table'));
+      const rows = [];
+      tables.forEach(t => {
+        const headers = Array.from(t.querySelectorAll('thead th')).map(th => th.textContent.trim());
+        rows.push(headers.join(','));
+        t.querySelectorAll('tbody tr').forEach(tr => {
+          const cols = Array.from(tr.children).map(td => {
+            const text = td.textContent.replace(/\s+/g,' ').trim();
+            return '"'+text.replace(/"/g,'""')+'"';
+          });
+          rows.push(cols.join(','));
+        });
+        rows.push('');
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'capa-actions.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    exportBtn && exportBtn.addEventListener('click', exportActionsCSV);
+
+    commentForm && commentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = (commentInput?.value || '').trim();
+      if (!val) return;
+      const li = document.createElement('li');
+      li.className = 'comment-item';
+      const ts = new Date();
+      const stamp = `${ts.getFullYear()}-${String(ts.getMonth()+1).padStart(2,'0')}-${String(ts.getDate()).padStart(2,'0')} ${String(ts.getHours()).padStart(2,'0')}:${String(ts.getMinutes()).padStart(2,'0')}`;
+      li.innerHTML = `<div class="comment-header"><strong>John Doe</strong> <span class="text-muted">• ${stamp}</span></div><div>${val}</div>`;
+      commentList && commentList.appendChild(li);
+      commentInput.value = '';
+    });
+
+    // Ensure collapsible sections work
+    document.querySelectorAll('.card-collapsible [data-collapse]')?.forEach(h => {
+      h.addEventListener('click', () => { const card = h.closest('.card-collapsible'); card && card.classList.toggle('collapsed'); });
+    });
+  }
 })();
