@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EHS Audit Management System | Settings</title>
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="stylesheet" href="css/normalize.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <style>
+    .settings-grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius:12px; }
+    .card-header { padding:12px 16px; border-bottom:1px solid var(--border); }
+    .card-title { margin:0; font-size:16px; }
+    .card-body { padding:16px; }
+    .form-group { margin-bottom:12px; }
+    .form-control, select, input, textarea { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:#fff; }
+    .text-danger { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <div class="logo"><img src="https://via.placeholder.com/40x40" alt="Audit Module Logo"><h1 class="logo-text">Audit Module</h1></div>
+      <button class="navbar-toggle" type="button" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+      <nav class="navbar"><ul class="navbar-nav"><li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-bell"></i><span class="badge badge-danger">3</span></a></li><li class="nav-item"><a href="#" class="nav-link"><i class="fas fa-cog"></i></a></li></ul></nav>
+    </div>
+  </header>
+  <aside class="sidebar">
+    <div class="sidebar-toggle"><i class="fas fa-chevron-left"></i></div>
+    <ul class="sidebar-nav">
+      <li class="sidebar-nav-item"><a href="index.html" class="sidebar-nav-link"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+      <li class="sidebar-nav-item"><a href="audit-listing.html" class="sidebar-nav-link"><i class="fas fa-clipboard-list"></i><span>Audits</span></a></li>
+      <li class="sidebar-nav-item"><a href="checklist.html" class="sidebar-nav-link"><i class="fas fa-tasks"></i><span>Checklists</span></a></li>
+      <li class="sidebar-nav-item"><a href="findings.html" class="sidebar-nav-link"><i class="fas fa-exclamation-triangle"></i><span>Findings</span></a></li>
+      <li class="sidebar-nav-item"><a href="capa.html" class="sidebar-nav-link"><i class="fas fa-clipboard-check"></i><span>CAPA</span></a></li>
+      <li class="sidebar-nav-item"><a href="reports.html" class="sidebar-nav-link"><i class="fas fa-chart-bar"></i><span>Reports</span></a></li>
+      <li class="sidebar-nav-item"><a href="calendar.html" class="sidebar-nav-link"><i class="fas fa-calendar-alt"></i><span>Calendar</span></a></li>
+      <li class="sidebar-nav-item"><a href="settings.html" class="sidebar-nav-link active"><i class="fas fa-cog"></i><span>Settings</span></a></li>
+    </ul>
+  </aside>
+  <main class="main-content">
+    <div class="container-fluid">
+      <div class="d-flex justify-content-between align-items-center mb-4"><div><h2 class="mb-1">Settings</h2><p class="text-muted">Manage organization and user preferences</p></div></div>
+      <div class="settings-grid">
+        <div class="card">
+          <div class="card-header"><h4 class="card-title">Organization Settings</h4></div>
+          <div class="card-body">
+            <div class="form-group"><label>Organization Name <span class="text-danger">*</span></label><input type="text" class="form-control" value="Acme Industries"></div>
+            <div class="form-group"><label>Default Timezone</label><select class="form-control"><option>UTC</option><option selected>America/New_York</option><option>Europe/London</option></select></div>
+            <div class="form-group"><label>Default Audit Frequency</label><select class="form-control"><option>Monthly</option><option selected>Quarterly</option><option>Yearly</option></select></div>
+            <button class="btn btn-primary">Save Changes</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h4 class="card-title">User Preferences</h4></div>
+          <div class="card-body">
+            <div class="form-group"><label>Display Name</label><input type="text" class="form-control" value="John Doe"></div>
+            <div class="form-group"><label>Email Notifications</label><select class="form-control"><option>All</option><option selected>Important Only</option><option>None</option></select></div>
+            <div class="form-group"><label>Theme</label><select class="form-control"><option selected>Light</option><option>Dark</option></select></div>
+            <button class="btn btn-primary">Update Preferences</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h4 class="card-title">Security</h4></div>
+          <div class="card-body">
+            <div class="form-group"><label>Current Password</label><input type="password" class="form-control"></div>
+            <div class="form-group"><label>New Password</label><input type="password" class="form-control"></div>
+            <div class="form-group"><label>Confirm New Password</label><input type="password" class="form-control"></div>
+            <button class="btn btn-primary">Change Password</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h4 class="card-title">Integrations</h4></div>
+          <div class="card-body">
+            <p class="text-muted">Connect third-party services to enhance your workflow.</p>
+            <div class="d-flex" style="gap:8px; flex-wrap: wrap;">
+              <button class="btn btn-outline-primary"><i class="fas fa-database mr-1"></i> Connect Database</button>
+              <button class="btn btn-outline-primary"><i class="fas fa-cloud mr-1"></i> Connect Hosting</button>
+              <button class="btn btn-outline-primary"><i class="fas fa-bolt mr-1"></i> Automation</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="js/main.js"></script>
+</body>
+</html>
