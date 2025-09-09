@@ -32,10 +32,16 @@ const MIME_TYPES = {
 // Create the HTTP server
 const server = http.createServer((req, res) => {
   console.log(`${req.method} ${req.url}`);
-  
+
+  if (req.url === '/health' || req.url === '/healthz' || req.url === '/status') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ status: 'ok' }));
+    return;
+  }
+
   // Parse the URL to get the pathname
   let filePath = req.url;
-  
+
   // If the URL ends with a slash or is empty, serve index.html
   if (filePath === '/' || filePath === '') {
     filePath = '/index.html';
