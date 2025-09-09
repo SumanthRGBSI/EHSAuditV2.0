@@ -124,3 +124,44 @@ label { display: block; margin-bottom: 6px; font-weight: 500; }
   .sidebar { top: 64px; width: 0; }
   .sidebar.open { width: 240px; }
 }
+
+/* Listing and filters */
+.filter-panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.filter-panel-header { display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: center; margin-bottom: 8px; }
+.filter-panel-title { margin: 0; font-size: 14px; color: #374151; }
+.search-input-wrapper { position: relative; }
+.autocomplete-menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 20px rgba(0,0,0,.06); z-index: 30; display: none; max-height: 240px; overflow: auto; }
+.autocomplete-item { padding: 8px 10px; cursor: pointer; }
+.autocomplete-item:hover, .autocomplete-item[aria-selected="true"] { background: #f3f4f6; }
+.filter-panel-body { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+.filter-panel-item { }
+.filter-panel-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.active-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 999px; background: #f9fafb; font-size: 12px; }
+.filter-chip button { border: 0; background: transparent; cursor: pointer; color: #6b7280; }
+.filter-toggle { white-space: nowrap; }
+
+.listing-toolbar { display: flex; justify-content: space-between; align-items: center; }
+.results-summary { color: var(--muted); font-size: 12px; }
+
+/* Priority chips */
+.priority-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+.priority-high { background: rgba(197,48,48,.1); color: var(--danger); }
+.priority-medium { background: rgba(221,107,32,.1); color: var(--warning); }
+.priority-low { background: rgba(47,133,90,.1); color: var(--success); }
+
+/* Tabs visibility */
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* Collapsed filters */
+.filter-panel.collapsed .filter-panel-body,
+.filter-panel.collapsed .filter-panel-footer { display: none; }
+
+@media (max-width: 1200px) {
+  .filter-panel-body { grid-template-columns: repeat(3, 1fr); }
+  .filter-panel-header { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .filter-panel-body { grid-template-columns: 1fr; }
+}
